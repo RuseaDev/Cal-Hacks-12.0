@@ -1,38 +1,140 @@
-# Cal-Hacks-12.0
+# Flyer2Cal - Next.js TypeScript Version
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Automated event extraction from Gmail to Google Calendar using Next.js, TypeScript, and AI.
 
-## Getting Started
+## Features
 
-First, run the development server:
+- **Gmail Integration**: Monitors Gmail inbox for new emails
+- **AI-Powered Extraction**: Uses OpenAI GPT-4 to extract event information from emails
+- **OCR Support**: Processes image attachments using Google Cloud Vision API
+- **Calendar Integration**: Automatically creates Google Calendar events
+- **Duplicate Prevention**: Prevents duplicate events from being created
+- **TypeScript**: Fully typed codebase for better development experience
+
+## Project Structure
+
+```
+calhacks/
+├── app/
+│   ├── api/
+│   │   ├── auth/route.ts              # OAuth authorization
+│   │   ├── oauth2callback/route.ts    # OAuth callback handler
+│   │   ├── watch/route.ts             # Start Gmail watch
+│   │   ├── debug/route.ts             # Debug information
+│   │   └── gmail/webhook/route.ts     # Gmail push notifications
+│   ├── dashboard/page.tsx             # Dashboard interface
+│   ├── layout.tsx                     # Root layout
+│   └── page.tsx                       # Home page
+├── lib/
+│   ├── google-auth.ts                 # Google API authentication
+│   ├── storage.ts                     # Token and history storage
+│   ├── utils.ts                       # Utility functions
+│   ├── ocr-handler.ts                 # Image OCR processing
+│   ├── ai-extractor.ts                # AI event extraction
+│   └── gmail-processor.ts             # Gmail message processing
+├── .env.local                         # Environment variables
+├── next.config.ts                     # Next.js configuration
+└── package.json                       # Dependencies
+```
+
+## Setup Instructions
+
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+**Note**: The project has been successfully converted to TypeScript and builds without errors. All deprecation warnings have been resolved by updating to current package versions.
+
+### 2. Configure Google Cloud
+
+1. Create a project in Google Cloud Console
+2. Enable Gmail API and Google Calendar API
+3. Enable Cloud Vision API
+4. Create OAuth 2.0 credentials (Web application)
+5. Add authorized redirect URI: `https://your-domain.com/api/oauth2callback`
+6. Create a Pub/Sub topic for Gmail push notifications
+7. Grant Gmail publish permissions to the topic
+
+### 3. Set up Environment Variables
+
+Update `.env.local` with your credentials:
+
+```env
+# Google OAuth
+GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI=https://your-domain.com/api/oauth2callback
+
+# Google Cloud
+TOPIC_NAME=projects/your-project/topics/gmail-notifications
+VISION_KEY_PATH=./service-account-key.json
+
+# OpenAI
+OPENAI_API_KEY=sk-...
+
+# App Config
+BASE_URL=https://your-domain.com
+DEFAULT_TZ=America/Los_Angeles
+```
+
+### 4. Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 5. Deployment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Deploy to Vercel, AWS, or your hosting platform
+2. Ensure persistent storage for `tokens.json` and `history.json`
+3. Visit `/api/auth` to authorize
+4. POST to `/api/watch` to start Gmail monitoring
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Key Differences from Express Version
 
-## Learn More
+- **Routes**: Uses Next.js App Router with `route.ts` files
+- **Body Parsing**: Built-in with `await request.json()`
+- **Environment**: `.env.local` automatically loaded
+- **Response**: Uses `NextResponse.json()` and `new NextResponse()`
+- **HTML Pages**: React Server Components in `app/` directory
+- **Static Files**: Uses `public/` folder
 
-To learn more about Next.js, take a look at the following resources:
+## API Endpoints
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `GET /api/auth` - Start OAuth flow
+- `GET /api/oauth2callback` - Handle OAuth callback
+- `POST /api/watch` - Start Gmail watch
+- `GET /api/debug` - View debug information
+- `POST /api/gmail/webhook` - Gmail push notification handler
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment Platforms
 
-## Deploy on Vercel
+### Vercel
+- **Pros**: Easy, free tier, automatic HTTPS, great DX
+- **Cons**: Serverless limitations, need external storage for tokens
+- **Notes**: Use Vercel KV or external database for token storage
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Railway/Render
+- **Pros**: Persistent filesystem, simple deployment
+- **Cons**: Paid plans, requires container understanding
+- **Notes**: Tokens stored on persistent disk
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### AWS (EC2/ECS)
+- **Pros**: Full control, scalable, enterprise-ready
+- **Cons**: More complex setup, higher cost
+- **Notes**: Use EFS or S3 for token storage
+
+### Self-hosted (VPS)
+- **Pros**: Complete control, predictable costs
+- **Cons**: Manual server management, security responsibility
+- **Notes**: Use PM2 or systemd for process management
+
+## TypeScript Benefits
+
+- **Type Safety**: Compile-time error checking
+- **Better IntelliSense**: Enhanced IDE support
+- **Refactoring**: Safer code changes
+- **Documentation**: Types serve as inline documentation
+- **Maintainability**: Easier to maintain large codebases
